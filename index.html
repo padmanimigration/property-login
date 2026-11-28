@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Property Purchase System: sign in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f6fb;color:#12203a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;border-radius:14px;box-shadow:0 6px 30px rgba(20,40,90,.12);padding:32px;width:100%;max-width:420px;border-top:6px solid #c8102e}
+h1{font-size:22px;margin:0 0 4px;color:#0b2a5b}p{margin:6px 0 14px;font-size:14px;line-height:1.5;color:#44546f}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input{width:100%;padding:11px 12px;font-size:16px;border:1px solid #b8c4d9;border-radius:8px}
+button{width:100%;margin-top:16px;padding:12px;font-size:16px;font-weight:600;color:#fff;background:#0b2a5b;border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}a{color:#0b2a5b;font-size:13px;cursor:pointer;text-decoration:underline}
+.err{color:#b00020;font-size:14px;margin-top:12px;min-height:18px}.ok{color:#0a6b2d}.small{font-size:12px;color:#6b7a93}
+.qr{text-align:center;margin:10px 0}.qr img{width:200px;height:200px}code{word-break:break-all;background:#eef2f8;padding:2px 6px;border-radius:4px;font-size:12px}
+.hide{display:none}
+</style></head><body>
+<div class="box" id="box">
+  <h1>Property Purchase System</h1>
+  <p id="sub">Sign in to continue.</p>
+  <div id="v_login">
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button id="b_login">Sign in</button>
+    <p style="margin-top:14px"><a id="l_forgot">Forgot password? / First time? Set a password</a></p>
+  </div>
+  <div id="v_forgot" class="hide">
+    <p>Enter your email. We will send a link to set a new password.</p>
+    <label for="em2">Email</label><input id="em2" type="email">
+    <button id="b_forgot">Send link</button>
+    <p style="margin-top:14px"><a id="l_back">Back to sign in</a></p>
+  </div>
+  <div id="v_newpw" class="hide">
+    <p>Choose a new password (at least 10 characters).</p>
+    <label for="np">New password</label><input id="np" type="password" autocomplete="new-password">
+    <button id="b_newpw">Save password</button>
+  </div>
+  <div id="v_enroll" class="hide">
+    <p><b>One-time setup.</b> Open <b>Google Authenticator</b> on your phone, tap +, scan this code, then type the 6-digit number it shows.</p>
+    <div class="qr"><img id="qr" alt="QR code"></div>
+    <p class="small">Cannot scan? Type this key into the app: <code id="sec"></code></p>
+    <label for="c1">6-digit code</label><input id="c1" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button id="b_enroll">Confirm</button>
+  </div>
+  <div id="v_mfa" class="hide">
+    <p>Open <b>Google Authenticator</b> and type the 6-digit code for this system.</p>
+    <label for="c2">6-digit code</label><input id="c2" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button id="b_mfa">Verify</button>
+  </div>
+  <div class="err" id="err"></div>
+  <p class="small" style="margin-top:18px">Private system. Access is by invitation only.</p>
+</div>
+<script>
+(function(){
+var SB_URL='https://wuwnyupxskkxyoslgjhj.supabase.co', SB_KEY='sb_publishable_Ub7cydJ8q_qx0iPXd9-eJA_xQmRk06P', APP_PATH='ppt-app/app.html', SK='ppt_sb';
+var $=function(i){return document.getElementById(i)};
+var sess=null, factorId=null;
+function show(v){['v_login','v_forgot','v_newpw','v_enroll','v_mfa'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});$('err').textContent='';$('err').className='err';}
+function err(m){$('err').className='err';$('err').textContent=m;}
+function busy(b,on){b.disabled=on;}
+function api(path,opt){opt=opt||{};var h={apikey:SB_KEY,'Content-Type':'application/json'};if(opt.token)h.Authorization='Bearer '+opt.token;if(opt.headers)for(var k in opt.headers)h[k]=opt.headers[k];
+  return fetch(SB_URL+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
+    if(opt.raw)return r;return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var m=(j&&(j.msg||j.message||j.error_description||j.error))||('Error '+r.status);var e2=new Error(m);e2.status=r.status;throw e2;}return j;});});}
+function jwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch(e){return{};}}
+function saveSess(s,extra){sess=Object.assign({url:SB_URL,key:SB_KEY},sess||{},extra||{},{access:s.access_token,refresh:s.refresh_token,exp:Date.now()+((s.expires_in||3600)*1000)-60000});var c=jwt(s.access_token);sess.uid=c.sub;sess.email=c.email||sess.email;sess.aal=c.aal;sessionStorage.setItem(SK,JSON.stringify(sess));}
+function login(){var b=$('b_login');busy(b,true);api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('em').value.trim(),password:$('pw').value}}).then(function(s){saveSess(s);return afterPassword();}).catch(function(e){err(/invalid/i.test(e.message)?'Email or password is not correct.':e.message);}).then(function(){busy(b,false)});}
+function afterPassword(){return api('/auth/v1/user',{token:sess.access}).then(function(u){
+  var f=(u.factors||[]).filter(function(x){return x.factor_type==='totp'&&x.status==='verified'})[0];
+  if(f){factorId=f.id;show('v_mfa');$('c2').focus();return;}
+  // remove half-finished earlier attempts so enrolling does not clash
+  var stale=(u.factors||[]).filter(function(x){return x.status!=='verified'});
+  return Promise.all(stale.map(function(x){return api('/auth/v1/factors/'+x.id,{method:'DELETE',token:sess.access}).catch(function(){})})).then(function(){
+    return api('/auth/v1/factors',{method:'POST',token:sess.access,body:{factor_type:'totp',friendly_name:'Property system '+Date.now()}});}).then(function(r){factorId=r.id;$('qr').src=r.totp.qr_code;$('sec').textContent=r.totp.secret;show('v_enroll');$('c1').focus();});});}
+function verify(code,btn){busy(btn,true);api('/auth/v1/factors/'+factorId+'/challenge',{method:'POST',token:sess.access,body:{}}).then(function(ch){
+  return api('/auth/v1/factors/'+factorId+'/verify',{method:'POST',token:sess.access,body:{challenge_id:ch.id,code:String(code).trim()}});}).then(function(s){saveSess(s);return openApp();}).catch(function(e){err(/invalid|expired/i.test(e.message)?'That code did not work. Wait for a fresh code and try again.':e.message);}).then(function(){busy(btn,false)});}
+function signOut(msg){sessionStorage.removeItem(SK);sess=null;show('v_login');if(msg)err(msg);}
+function openApp(){$('sub').textContent='Loading your system…';
+  return api('/rest/v1/ppt_members?select=role&user_id=eq.'+sess.uid,{token:sess.access}).then(function(rows){
+    if(!rows||!rows.length){signOut('This account has not been given access to this system. Please ask Arun.');$('sub').textContent='Sign in to continue.';return;}
+    sess.role=rows[0].role;sessionStorage.setItem(SK,JSON.stringify(sess));
+    return api('/storage/v1/object/authenticated/'+APP_PATH,{token:sess.access,raw:true}).then(function(r){
+      if(!r.ok){signOut('The system file is not available yet ('+r.status+'). Please tell Arun.');$('sub').textContent='Sign in to continue.';return;}
+      return r.text().then(function(html){document.open();document.write(html);document.close();});});});}
+function resume(){var t=null;try{t=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}if(!t||!t.refresh)return false;sess=t;
+  api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:t.refresh}}).then(function(s){saveSess(s);if(sess.aal==='aal2')return openApp();signOut();}).catch(function(){signOut();});return true;}
+$('b_login').onclick=login;$('pw').onkeydown=function(e){if(e.key==='Enter')login()};
+$('l_forgot').onclick=function(){$('em2').value=$('em').value;show('v_forgot')};$('l_back').onclick=function(){show('v_login')};
+$('b_forgot').onclick=function(){var b=$('b_forgot');busy(b,true);var back=location.origin+location.pathname;api('/auth/v1/recover?redirect_to='+encodeURIComponent(back),{method:'POST',body:{email:$('em2').value.trim()}}).then(function(){$('err').className='err ok';$('err').textContent='If that email has access, a link is on its way. Check your inbox and spam.';}).catch(function(e){err(e.message)}).then(function(){busy(b,false)});};
+$('b_newpw').onclick=function(){var b=$('b_newpw'),p=$('np').value;if(p.length<10){err('Please use at least 10 characters.');return;}busy(b,true);api('/auth/v1/user',{method:'PUT',token:sess.access,body:{password:p}}).then(function(){history.replaceState(null,'',location.pathname);return afterPassword();}).catch(function(e){err(e.message)}).then(function(){busy(b,false)});};
+$('b_enroll').onclick=function(){verify($('c1').value,$('b_enroll'))};$('c1').onkeydown=function(e){if(e.key==='Enter')verify($('c1').value,$('b_enroll'))};
+$('b_mfa').onclick=function(){verify($('c2').value,$('b_mfa'))};$('c2').onkeydown=function(e){if(e.key==='Enter')verify($('c2').value,$('b_mfa'))};
+// returning from an emailed password link
+var hp=new URLSearchParams((location.hash||'').replace(/^#/,''));
+if(hp.get('access_token')&&(hp.get('type')==='recovery'||hp.get('type')==='invite'||hp.get('type')==='signup')){sess={url:SB_URL,key:SB_KEY};saveSess({access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:+hp.get('expires_in')||3600});show('v_newpw');}
+else if(hp.get('error_description')){show('v_login');err(decodeURIComponent(hp.get('error_description').replace(/\+/g,' ')));}
+else if(!resume()){show('v_login');}
+})();
+</script></body></html>
