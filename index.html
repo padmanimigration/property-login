@@ -58,7 +58,7 @@ function show(v){['v_login','v_forgot','v_newpw','v_enroll','v_mfa'].forEach(fun
 function err(m){$('err').className='err';$('err').textContent=m;}
 function busy(b,on){b.disabled=on;}
 function api(path,opt){opt=opt||{};var h={apikey:SB_KEY,'Content-Type':'application/json'};if(opt.token)h.Authorization='Bearer '+opt.token;if(opt.headers)for(var k in opt.headers)h[k]=opt.headers[k];
-  return fetch(SB_URL+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
+  return fetch(SB_URL+path,{cache:'no-store',method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
     if(opt.raw)return r;return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var m=(j&&(j.msg||j.message||j.error_description||j.error))||('Error '+r.status);var e2=new Error(m);e2.status=r.status;throw e2;}return j;});});}
 function jwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch(e){return{};}}
 function saveSess(s,extra){sess=Object.assign({url:SB_URL,key:SB_KEY},sess||{},extra||{},{access:s.access_token,refresh:s.refresh_token,exp:Date.now()+((s.expires_in||3600)*1000)-60000});var c=jwt(s.access_token);sess.uid=c.sub;sess.email=c.email||sess.email;sess.aal=c.aal;sessionStorage.setItem(SK,JSON.stringify(sess));}
@@ -74,7 +74,7 @@ function verify(code,btn){busy(btn,true);api('/auth/v1/factors/'+factorId+'/chal
   return api('/auth/v1/factors/'+factorId+'/verify',{method:'POST',token:sess.access,body:{challenge_id:ch.id,code:String(code).trim()}});}).then(function(s){saveSess(s);return openApp();}).catch(function(e){err(/invalid|expired/i.test(e.message)?'That code did not work. Wait for a fresh code and try again.':e.message);}).then(function(){busy(btn,false)});}
 function signOut(msg){sessionStorage.removeItem(SK);sess=null;show('v_login');if(msg)err(msg);}
 function openApp(){$('sub').textContent='Loading your system…';
-  return api('/rest/v1/ppt_members?select=role&user_id=eq.'+sess.uid,{token:sess.access}).then(function(rows){
+  return api('/rest/v1/rpc/ppt_claim',{method:'POST',token:sess.access,body:{}}).catch(function(){}).then(function(){return api('/rest/v1/ppt_members?select=role&user_id=eq.'+sess.uid,{token:sess.access});}).then(function(rows){
     if(!rows||!rows.length){signOut('This account has not been given access to this system. Please ask Arun.');$('sub').textContent='Sign in to continue.';return;}
     sess.role=rows[0].role;sessionStorage.setItem(SK,JSON.stringify(sess));
     return api('/storage/v1/object/authenticated/'+APP_PATH,{token:sess.access,raw:true}).then(function(r){
