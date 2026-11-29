@@ -69,7 +69,7 @@ function afterPassword(){return api('/auth/v1/user',{token:sess.access}).then(fu
   // remove half-finished earlier attempts so enrolling does not clash
   var stale=(u.factors||[]).filter(function(x){return x.status!=='verified'});
   return Promise.all(stale.map(function(x){return api('/auth/v1/factors/'+x.id,{method:'DELETE',token:sess.access}).catch(function(){})})).then(function(){
-    return api('/auth/v1/factors',{method:'POST',token:sess.access,body:{factor_type:'totp',friendly_name:'Property system '+Date.now()}});}).then(function(r){factorId=r.id;$('qr').src=r.totp.qr_code;$('sec').textContent=r.totp.secret;show('v_enroll');$('c1').focus();});});}
+    return api('/auth/v1/factors',{method:'POST',token:sess.access,body:{factor_type:'totp',friendly_name:'Property system '+Date.now()}});}).then(function(r){factorId=r.id;var q=String(r.totp.qr_code||'');var k=q.indexOf('<svg');$('qr').src=k>=0?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.slice(k)):q;$('sec').textContent=r.totp.secret;show('v_enroll');$('c1').focus();});});}
 function verify(code,btn){busy(btn,true);api('/auth/v1/factors/'+factorId+'/challenge',{method:'POST',token:sess.access,body:{}}).then(function(ch){
   return api('/auth/v1/factors/'+factorId+'/verify',{method:'POST',token:sess.access,body:{challenge_id:ch.id,code:String(code).trim()}});}).then(function(s){saveSess(s);return openApp();}).catch(function(e){err(/invalid|expired/i.test(e.message)?'That code did not work. Wait for a fresh code and try again.':e.message);}).then(function(){busy(btn,false)});}
 function signOut(msg){sessionStorage.removeItem(SK);sess=null;show('v_login');if(msg)err(msg);}
