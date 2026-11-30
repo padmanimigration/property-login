@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Padmani Property Purchase System: sign in</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%230b2a5b%22%2F%3E%3Cpath%20d%3D%22M9%2028%2032%208l23%2020%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M15%2026v15h34V26%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M21%2036l8-7%205%205%208-9M36%2025h6v6%22%20fill%3D%22none%22%20stroke%3D%22%23ff3b4a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2252%22%20text-anchor%3D%22middle%22%20font-family%3D%22Poppins%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2210.5%22%20fill%3D%22%23fff%22%3EPadmani%3C%2Ftext%3E%3Ctext%20x%3D%2232%22%20y%3D%2262%22%20text-anchor%3D%22middle%22%20font-family%3D%22Poppins%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2210.5%22%20fill%3D%22%23ff5a68%22%3EProperty%3C%2Ftext%3E%3C%2Fsvg%3E">
+<title>Padmani Property Purchase System: sign in</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%230b2a5b%22/%3E%3Cpath%20d%3D%22M9%2028%2032%208l23%2020%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M15%2026v15h34V26%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M21%2036l8-7%205%205%208-9M36%2025h6v6%22%20fill%3D%22none%22%20stroke%3D%22%23ff3b4a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2252%22%20text-anchor%3D%22middle%22%20font-family%3D%22Poppins%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2210.5%22%20fill%3D%22%23fff%22%3EPadmani%3C/text%3E%3Ctext%20x%3D%2232%22%20y%3D%2262%22%20text-anchor%3D%22middle%22%20font-family%3D%22Poppins%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2210.5%22%20fill%3D%22%23ff5a68%22%3EProperty%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f6fb;color:#12203a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .box{background:#fff;border-radius:14px;box-shadow:0 6px 30px rgba(20,40,90,.12);padding:32px;width:100%;max-width:420px;border-top:6px solid #c8102e}
@@ -54,7 +54,7 @@ button:disabled{opacity:.6;cursor:wait}a{color:#0b2a5b;font-size:13px;cursor:poi
 (function(){
 var SB_URL='https://wuwnyupxskkxyoslgjhj.supabase.co', SB_KEY='sb_publishable_Ub7cydJ8q_qx0iPXd9-eJA_xQmRk06P', APP_PATH='ppt-app/app.html', SK='ppt_sb';
 var $=function(i){return document.getElementById(i)};
-var sess=null, factorId=null;
+var sess=null, factorId=null, RECOV=false;
 function show(v){['v_login','v_forgot','v_newpw','v_enroll','v_mfa'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});$('err').textContent='';$('err').className='err';}
 function err(m){$('err').className='err';$('err').textContent=m;}
 function busy(b,on){b.disabled=on;}
@@ -72,7 +72,7 @@ function afterPassword(){return api('/auth/v1/user',{token:sess.access}).then(fu
   return Promise.all(stale.map(function(x){return api('/auth/v1/factors/'+x.id,{method:'DELETE',token:sess.access}).catch(function(){})})).then(function(){
     return api('/auth/v1/factors',{method:'POST',token:sess.access,body:{factor_type:'totp',friendly_name:'Property system '+Date.now()}});}).then(function(r){factorId=r.id;var q=String(r.totp.qr_code||'');var k=q.indexOf('<svg');$('qr').src=k>=0?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.slice(k)):q;$('sec').textContent=r.totp.secret;show('v_enroll');$('c1').focus();});});}
 function verify(code,btn){busy(btn,true);api('/auth/v1/factors/'+factorId+'/challenge',{method:'POST',token:sess.access,body:{}}).then(function(ch){
-  return api('/auth/v1/factors/'+factorId+'/verify',{method:'POST',token:sess.access,body:{challenge_id:ch.id,code:String(code).trim()}});}).then(function(s){saveSess(s);return openApp();}).catch(function(e){err(/invalid|expired/i.test(e.message)?'That code did not work. Wait for a fresh code and try again.':e.message);}).then(function(){busy(btn,false)});}
+  return api('/auth/v1/factors/'+factorId+'/verify',{method:'POST',token:sess.access,body:{challenge_id:ch.id,code:String(code).trim()}});}).then(function(s){saveSess(s);if(RECOV){RECOV=false;show('v_newpw');return;}return openApp();}).catch(function(e){err(/invalid|expired/i.test(e.message)?'That code did not work. Wait for a fresh code and try again.':e.message);}).then(function(){busy(btn,false)});}
 function signOut(msg){sessionStorage.removeItem(SK);sess=null;show('v_login');if(msg)err(msg);}
 function openApp(){$('sub').textContent='Loading your system…';
   return api('/rest/v1/rpc/ppt_claim',{method:'POST',token:sess.access,body:{}}).catch(function(){}).then(function(){return api('/rest/v1/ppt_members?select=role&user_id=eq.'+sess.uid,{token:sess.access});}).then(function(rows){
@@ -91,7 +91,8 @@ $('b_enroll').onclick=function(){verify($('c1').value,$('b_enroll'))};$('c1').on
 $('b_mfa').onclick=function(){verify($('c2').value,$('b_mfa'))};$('c2').onkeydown=function(e){if(e.key==='Enter')verify($('c2').value,$('b_mfa'))};
 // returning from an emailed password link
 var hp=new URLSearchParams((location.hash||'').replace(/^#/,''));
-if(hp.get('access_token')&&(hp.get('type')==='recovery'||hp.get('type')==='invite'||hp.get('type')==='signup')){sess={url:SB_URL,key:SB_KEY};saveSess({access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:+hp.get('expires_in')||3600});show('v_newpw');}
+if(hp.get('access_token')&&(hp.get('type')==='recovery'||hp.get('type')==='invite'||hp.get('type')==='signup')){sess={url:SB_URL,key:SB_KEY};saveSess({access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_in:+hp.get('expires_in')||3600});api('/auth/v1/user',{token:sess.access}).then(function(u){var f=(u.factors||[]).filter(function(x){return x.factor_type==='totp'&&x.status==='verified'})[0];
+  if(f&&hp.get('type')==='recovery'){factorId=f.id;RECOV=true;show('v_mfa');$('c2').focus();$('err').className='err ok';$('err').textContent='First confirm it is you: type the 6-digit code from Google Authenticator, then you can choose a new password.';}else show('v_newpw');}).catch(function(){show('v_newpw');});}
 else if(hp.get('error_description')){show('v_login');err(decodeURIComponent(hp.get('error_description').replace(/\+/g,' ')));}
 else if(!resume()){show('v_login');}
 })();
